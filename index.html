@@ -83,7 +83,21 @@
   .header-kicker { position: relative; z-index: 1; margin: 18px 0 2px; font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--lime); }
   .header-title { position: relative; z-index: 1; margin: 0; font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 40px; line-height: .92; text-transform: uppercase; letter-spacing: .005em; }
 
+  .header-stat { position: relative; z-index: 2; backdrop-filter: blur(6px); white-space: nowrap; padding-left: 8px !important; margin-top: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #c9d4e4; background: rgba(7,13,24,.55); padding: 5px 10px 5px 5px; border-radius: 6px; }
+  .header-stat b { background: var(--lime); color: var(--lime-ink); font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 16px; padding: 0 7px; border-radius: 4px; }
+  .app-header:has(.header-stat:not([hidden])) { padding-bottom: 42px; }
   main { padding: 0 16px 16px; flex: 1; }
+  .reminder-note { margin-top: 8px; font-size: 12px; color: var(--muted); font-weight: 600; padding-left: 2px; }
+  .archive-hint { margin: -2px 2px 0; font-size: 12px; color: var(--muted); text-align: center; }
+  .arch-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); }
+  .arch-row .thumb { width: 52px; height: 52px; filter: grayscale(.7); }
+  .arch-row .thumb > svg { width: 36px; height: 36px; }
+  .arch-row .thumb .tag { font-size: 12px; bottom: 3px; }
+  .arch-body { flex: 1; min-width: 0; }
+  .arch-body .clip-meta { margin-bottom: 0; }
+  .restore { flex: none; font-size: 12px; font-weight: 700; color: var(--navy); padding: 7px 10px; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--line); background: #fff; }
+  .restore:hover { box-shadow: inset 0 0 0 1.5px var(--night); }
+  .arch-count { background: var(--line); color: var(--ink); font-size: 11px; padding: 1px 7px; border-radius: 999px; }
 
   /* ---------- Scorebug countdown ---------- */
   .scorebug {
@@ -100,7 +114,7 @@
   .sb-label { font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; display: flex; align-items: center; gap: 5px; }
   .sb-time { font-family: var(--cond); font-style: italic; font-weight: 900; font-size: 30px; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .sb-right { padding: 10px 14px 10px 8px; display: flex; flex-direction: column; justify-content: center; }
-  .sb-title { font-family: var(--cond); font-weight: 800; font-size: 17px; text-transform: uppercase; letter-spacing: .02em; }
+  .sb-title { font-family: var(--cond); font-weight: 800; font-size: 17px; line-height: 1.05; text-transform: uppercase; letter-spacing: .02em; }
   .sb-note { font-size: 12px; color: #b6c3d6; margin-top: 1px; }
   .live-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--red); animation: pulse 1.4s infinite; }
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .25 } }
@@ -332,6 +346,7 @@
     </div>
     <div class="header-kicker" id="header-kicker">Coach · Matchweek 12</div>
     <h1 class="header-title" id="header-title">Review queue</h1>
+    <div class="header-stat" id="header-stat" hidden></div>
   </header>
 
   <main id="screen" aria-live="polite"></main>
@@ -411,9 +426,10 @@ function seed() {
     // --- Land in the review queue by rule ---
     { id: 'c1',  title: 'Top-corner goal',      game: G1, min: "14'", cands: [['sam', .84], ['ava', .79]] },
     { id: 'c2',  title: 'Diving block',         game: G1, min: "31'", cands: [['zoe', .71], ['noah', .66]] },
-    { id: 'c3',  title: 'Header off a corner',  game: G2, min: "22'", cands: [['eli', .71], ['priya', .42]] },
-    { id: 'c4',  title: 'Through-ball assist',  game: G2, min: "40'", cands: [['leo', .89], ['maya', .86]] },
+    
     // --- Auto-included (high confidence, no look-alike risk or clears the higher bar) ---
+    { id: 'c3',  title: 'Header off a corner',  game: G2, min: "22'", cands: [['eli', .93], ['priya', .42]] },
+    { id: 'c4',  title: 'Through-ball assist',  game: G2, min: "40'", cands: [['leo', .98], ['maya', .30]] },
     { id: 'c5',  title: 'Hat-trick finish',     game: G1, min: "48'", cands: [['maya', .98], ['leo', .12]] },
     { id: 'c6',  title: 'Nutmeg on the wing',   game: G2, min: "9'",  cands: [['ava', .99], ['sam', .20]] },
     { id: 'c7',  title: 'First-time volley',    game: G2, min: "35'", cands: [['noah', .97], ['zoe', .31]] },
@@ -421,6 +437,9 @@ function seed() {
     { id: 'c9',  title: 'Free kick over the wall', game: G2, min: "12'", cands: [['eli', .93], ['maya', .05]] },
     { id: 'c10', title: 'Pinpoint assist',      game: G1, min: "52'", cands: [['priya', .96], ['eli', .10]] },
     { id: 'c11', title: 'Hustle back on defense', game: G2, min: "44'", cands: [['priya', .85], ['eli', .30]] },
+    { id: 'c18', title: 'Shot-stopping save',   game: G1, min: "8'",  cands: [['noah', .98], ['zoe', .15]] },
+    { id: 'c19', title: 'Give-and-go',          game: G2, min: "26'", cands: [['priya', .94], ['eli', .12]] },
+    { id: 'c21', title: 'Low driven cross',     game: G2, min: "47'", cands: [['zoe', .99], ['noah', .10]] },
     // --- Coach already confirmed earlier this week ---
     { id: 'c12', title: 'Corner kick delivery', game: G1, min: "19'", cands: [['maya', .88], ['leo', .81]], confirmed: 'maya' },
     { id: 'c13', title: 'Long-range strike',    game: G1, min: "38'", cands: [['leo', .90], ['maya', .87]], confirmed: 'leo' },
@@ -443,7 +462,7 @@ function seed() {
       sendToQueueFromParent(clip, r.reportedBy);
     } else {
       clip.reasons = flagReasons(clip);
-      if (clip.reasons.length === 0) Object.assign(clip, { status: 'reel', kid: clip.cands[0].id });
+      if (clip.reasons.length === 0) Object.assign(clip, { status: 'reel', kid: clip.cands[0].id, system: true });
     }
     return clip;
   });
@@ -453,7 +472,7 @@ function sendToQueueFromParent(clip, kidId) {
   const kid = byId[kidId];
   const reasons = [{ type: 'parent', text: 'Parent report' }];
   if (lookalikeOf(kid.num) !== null) reasons.push({ type: 'look', text: `Look-alike number on roster (${pairText(kid.num)})` });
-  Object.assign(clip, { status: 'queue', kid: null, confirmed: false, reasons, reportedBy: kidId });
+  Object.assign(clip, { status: 'queue', kid: null, confirmed: false, system: false, reasons, reportedBy: kidId });
 }
 
 // ---- State ---------------------------------------------------------------
@@ -490,13 +509,21 @@ function decide(clipId, decision, kidId) {
   if (!clip) return;
   clip.order = orderCounter++;
   if (decision === 'remove') {
-    Object.assign(clip, { status: 'removed', kid: null });
-    toast('Clip removed. It won’t appear in any reel.');
+    Object.assign(clip, { status: 'archived', kid: null });
+    toast('Archived. It won’t appear in any reel.');
   } else {
-    Object.assign(clip, { status: 'reel', kid: kidId, confirmed: true });
+    Object.assign(clip, { status: 'reel', kid: kidId, confirmed: true, system: false });
     toast(`Added to ${first(byId[kidId])}’s reel`);
   }
   Object.assign(state, { screen: 'queue', reviewId: null, pickerOpen: false });
+  render();
+}
+
+function restore(clipId) {
+  const clip = state.clips.find(c => c.id === clipId);
+  if (!clip || clip.status !== 'archived') return;
+  Object.assign(clip, { status: 'queue', order: orderCounter++ });
+  toast('Restored to the review queue');
   render();
 }
 
@@ -560,7 +587,8 @@ function scorebugHTML() {
       <div class="sb-right"><div class="sb-title">All clear ✓</div><div class="sb-note">Every clip going out is a verified match.</div></div></div>`;
   }
   return `<div class="scorebug"><div class="sb-left"><span class="sb-label"><span class="live-dot"></span>Recap in</span>${time}</div>
-    <div class="sb-right"><div class="sb-title">Weekly recap</div><div class="sb-note">Unreviewed clips will be left out, never guessed.</div></div></div>`;
+    <div class="sb-right"><div class="sb-title">${n} clip${n === 1 ? ' needs' : 's need'} you before Saturday’s recap</div><div class="sb-note">Unreviewed clips are held back, never guessed.</div></div></div>
+    <div class="reminder-note">🔔 Reminder sent: 24h and 3h before recap</div>`;
 }
 
 function queueScreen() {
@@ -579,10 +607,19 @@ function queueScreen() {
     : `<div class="empty"><div class="big">🏆</div><strong>Queue cleared</strong>This week's recap only contains clips you can stand behind.</div>`;
 
   const inReels = state.clips.filter(c => c.status === 'reel').length;
+  const archived = state.clips.filter(c => c.status === 'archived').sort((a, b) => b.order - a.order);
+  const archivedHTML = archived.length ? `
+    <details class="info archived">
+      <summary><span class="i">⤓</span> Archived <span class="arch-count">${archived.length}</span></summary>
+      <div class="info-body">${archived.map(c => `
+        <div class="arch-row">${thumb(c)}<div class="arch-body"><div class="clip-title">${esc(c.title)}</div><div class="clip-meta">${esc(c.game)} · ${c.min}</div></div>
+          <button class="restore" data-action="restore" data-id="${c.id}">↺ Restore</button></div>`).join('')}</div>
+    </details>` : '';
   return `
     ${scorebugHTML()}
     <div class="section-head"><h2>Needs your eyes</h2><span class="count-pill ${q.length ? '' : 'zero'}" id="queue-count"><span>${q.length} to review</span></span></div>
     ${list}
+    ${archivedHTML}
     <details class="info">
       <summary><span class="i">i</span> How clips get here</summary>
       <div class="info-body">
@@ -661,7 +698,8 @@ function reviewScreen() {
       </div>
       <button class="btn btn-ghost" data-action="neither" aria-expanded="${state.pickerOpen}">Neither → pick from roster</button>
       ${picker}
-      <button class="btn btn-danger" data-action="remove">Remove clip</button>
+      <button class="btn btn-danger" data-action="remove">Not our player / not a highlight</button>
+      <p class="archive-hint">Archives the clip. It goes in no kid’s reel, and you can restore it from the queue.</p>
     </div>`;
 }
 
@@ -728,6 +766,8 @@ function render() {
   const title = document.getElementById('header-title');
   const team = document.getElementById('team-label');
   const screen = document.getElementById('screen');
+  const stat = document.getElementById('header-stat');
+  stat.hidden = true;
 
   if (state.role === 'parent') {
     kicker.textContent = `${FAMILY.name} · Matchweek 12`;
@@ -740,6 +780,10 @@ function render() {
     screen.innerHTML = reviewScreen();
   } else {
     kicker.textContent = 'Coach · Matchweek 12';
+    const auto = state.clips.filter(c => c.status === 'reel' && c.system).length;
+    stat.innerHTML = `<span class="bolt">⚡</span>Self-resolved by system: <b>${auto}</b> clips this week`;
+    stat.title = 'High-confidence matches went straight to reels, so you only see the hard cases';
+    stat.hidden = false;
     title.textContent = 'Review queue';
     screen.innerHTML = queueScreen();
   }
@@ -768,6 +812,7 @@ document.addEventListener('click', e => {
     case 'pick':    decide(state.reviewId, 'confirm', el.dataset.kid); break;
     case 'neither': state.pickerOpen = !state.pickerOpen; render(); break;
     case 'remove':  decide(state.reviewId, 'remove'); break;
+    case 'restore': restore(el.dataset.id); break;
     case 'kid':     state.parentKid = el.dataset.kid; render(); window.scrollTo({ top: 0, behavior: 'smooth' }); break;
     case 'notmine': notMyKid(el.dataset.id); break;
   }
